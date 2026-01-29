@@ -28,7 +28,7 @@
 
 1. 下载脚本：
 ```bash
-wget https://raw.githubusercontent.com/your-repo/rsyncthing-relaysrv-ctl/main/relaysrv-ctl.sh
+wget https://raw.githubusercontent.com/your-repo/syncthing-relaysrv-ctl/main/relaysrv-ctl.sh
 chmod +x relaysrv-ctl.sh
 ```
 
@@ -59,10 +59,10 @@ sudo ./relaysrv-ctl.sh uninstall
 | ---------------- | ------------------------------------------------- |
 | 二进制文件       | `/usr/local/bin/strelaysrv`                       |
 | 符号链接         | `/usr/local/bin/relaysrv`                         |
-| systemd 服务文件 | `/etc/systemd/system/rsyncthing-relaysrv.service` |
-| 配置目录         | `/etc/rsyncthing-relaysrv/`                       |
-| 配置文件         | `/etc/rsyncthing-relaysrv/config`                 |
-| 日志目录         | `/var/log/rsyncthing-relaysrv/`                   |
+| systemd 服务文件 | `/etc/systemd/system/syncthing-relaysrv.service` |
+| 配置目录         | `/etc/syncthing-relaysrv/`                       |
+| 配置文件         | `/etc/syncthing-relaysrv/config`                 |
+| 日志目录         | `/var/log/syncthing-relaysrv/`                   |
 
 ## 常用命令
 
@@ -70,41 +70,41 @@ sudo ./relaysrv-ctl.sh uninstall
 
 ```bash
 # 查看服务状态
-sudo systemctl status rsyncthing-relaysrv
+sudo systemctl status syncthing-relaysrv
 
 # 查看实时日志
-sudo journalctl -u rsyncthing-relaysrv -f
+sudo journalctl -u syncthing-relaysrv -f
 
 # 重启服务
-sudo systemctl restart rsyncthing-relaysrv
+sudo systemctl restart syncthing-relaysrv
 
 # 停止服务
-sudo systemctl stop rsyncthing-relaysrv
+sudo systemctl stop syncthing-relaysrv
 
 # 启动服务
-sudo systemctl start rsyncthing-relaysrv
+sudo systemctl start syncthing-relaysrv
 
 # 禁用开机自启
-sudo systemctl disable rsyncthing-relaysrv
+sudo systemctl disable syncthing-relaysrv
 
 # 启用开机自启
-sudo systemctl enable rsyncthing-relaysrv
+sudo systemctl enable syncthing-relaysrv
 ```
 
 ### OpenRC 系统（Alpine Linux）
 
 ```bash
 # 查看服务状态
-sudo rc-service rsyncthing-relaysrv status
+sudo rc-service syncthing-relaysrv status
 
 # 重启服务
-sudo rc-service rsyncthing-relaysrv restart
+sudo rc-service syncthing-relaysrv restart
 
 # 停止服务
-sudo rc-service rsyncthing-relaysrv stop
+sudo rc-service syncthing-relaysrv stop
 
 # 启动服务
-sudo rc-service rsyncthing-relaysrv start
+sudo rc-service syncthing-relaysrv start
 ```
 
 ## 修改配置
@@ -113,23 +113,23 @@ sudo rc-service rsyncthing-relaysrv start
 
 编辑配置文件：
 ```bash
-sudo nano /etc/rsyncthing-relaysrv/config
+sudo nano /etc/syncthing-relaysrv/config
 ```
 
 修改 TOKEN 值，然后重启服务：
 ```bash
-sudo systemctl restart rsyncthing-relaysrv
+sudo systemctl restart syncthing-relaysrv
 ```
 
 ### 查看日志
 
 ```bash
 # 实时查看日志（systemd）
-sudo journalctl -u rsyncthing-relaysrv -f
+sudo journalctl -u syncthing-relaysrv -f
 
 # 查看日志文件
-sudo tail -f /var/log/rsyncthing-relaysrv/relaysrv.log
-sudo tail -f /var/log/rsyncthing-relaysrv/relaysrv-error.log
+sudo tail -f /var/log/syncthing-relaysrv/relaysrv.log
+sudo tail -f /var/log/syncthing-relaysrv/relaysrv-error.log
 ```
 
 ## 支持的架构
@@ -163,12 +163,12 @@ sudo tail -f /var/log/rsyncthing-relaysrv/relaysrv-error.log
 
 1. 查看服务状态：
 ```bash
-sudo systemctl status rsyncthing-relaysrv
+sudo systemctl status syncthing-relaysrv
 ```
 
 2. 查看详细日志：
 ```bash
-sudo journalctl -u rsyncthing-relaysrv -n 100 --no-pager
+sudo journalctl -u syncthing-relaysrv -n 100 --no-pager
 ```
 
 ### 端口被占用

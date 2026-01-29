@@ -28,7 +28,7 @@ Bash script for automated deployment of [Syncthing Relay Server v2.0.13](https:/
 
 1. Download the script:
 ```bash
-wget https://raw.githubusercontent.com/your-repo/rsyncthing-relaysrv-ctl/main/relaysrv-ctl.sh
+wget https://raw.githubusercontent.com/your-repo/syncthing-relaysrv-ctl/main/relaysrv-ctl.sh
 chmod +x relaysrv-ctl.sh
 ```
 
@@ -59,10 +59,10 @@ During uninstallation, you'll be asked whether to delete configuration files and
 | --------------- | ------------------------------------------------- |
 | Binary file     | `/usr/local/bin/strelaysrv`                       |
 | Symlink         | `/usr/local/bin/relaysrv`                         |
-| systemd service | `/etc/systemd/system/rsyncthing-relaysrv.service` |
-| Config dir      | `/etc/rsyncthing-relaysrv/`                       |
-| Config file     | `/etc/rsyncthing-relaysrv/config`                 |
-| Log dir         | `/var/log/rsyncthing-relaysrv/`                   |
+| systemd service | `/etc/systemd/system/syncthing-relaysrv.service` |
+| Config dir      | `/etc/syncthing-relaysrv/`                       |
+| Config file     | `/etc/syncthing-relaysrv/config`                 |
+| Log dir         | `/var/log/syncthing-relaysrv/`                   |
 
 ## Common Commands
 
@@ -70,41 +70,41 @@ During uninstallation, you'll be asked whether to delete configuration files and
 
 ```bash
 # Check service status
-sudo systemctl status rsyncthing-relaysrv
+sudo systemctl status syncthing-relaysrv
 
 # View real-time logs
-sudo journalctl -u rsyncthing-relaysrv -f
+sudo journalctl -u syncthing-relaysrv -f
 
 # Restart service
-sudo systemctl restart rsyncthing-relaysrv
+sudo systemctl restart syncthing-relaysrv
 
 # Stop service
-sudo systemctl stop rsyncthing-relaysrv
+sudo systemctl stop syncthing-relaysrv
 
 # Start service
-sudo systemctl start rsyncthing-relaysrv
+sudo systemctl start syncthing-relaysrv
 
 # Disable auto-start on boot
-sudo systemctl disable rsyncthing-relaysrv
+sudo systemctl disable syncthing-relaysrv
 
 # Enable auto-start on boot
-sudo systemctl enable rsyncthing-relaysrv
+sudo systemctl enable syncthing-relaysrv
 ```
 
 ### OpenRC Systems (Alpine Linux)
 
 ```bash
 # Check service status
-sudo rc-service rsyncthing-relaysrv status
+sudo rc-service syncthing-relaysrv status
 
 # Restart service
-sudo rc-service rsyncthing-relaysrv restart
+sudo rc-service syncthing-relaysrv restart
 
 # Stop service
-sudo rc-service rsyncthing-relaysrv stop
+sudo rc-service syncthing-relaysrv stop
 
 # Start service
-sudo rc-service rsyncthing-relaysrv start
+sudo rc-service syncthing-relaysrv start
 ```
 
 ## Configuration
@@ -113,23 +113,23 @@ sudo rc-service rsyncthing-relaysrv start
 
 Edit the configuration file:
 ```bash
-sudo nano /etc/rsyncthing-relaysrv/config
+sudo nano /etc/syncthing-relaysrv/config
 ```
 
 Modify the TOKEN value, then restart the service:
 ```bash
-sudo systemctl restart rsyncthing-relaysrv
+sudo systemctl restart syncthing-relaysrv
 ```
 
 ### View Logs
 
 ```bash
 # View real-time logs (systemd)
-sudo journalctl -u rsyncthing-relaysrv -f
+sudo journalctl -u syncthing-relaysrv -f
 
 # View log files
-sudo tail -f /var/log/rsyncthing-relaysrv/relaysrv.log
-sudo tail -f /var/log/rsyncthing-relaysrv/relaysrv-error.log
+sudo tail -f /var/log/syncthing-relaysrv/relaysrv.log
+sudo tail -f /var/log/syncthing-relaysrv/relaysrv-error.log
 ```
 
 ## Supported Architectures
@@ -163,12 +163,12 @@ The service is configured with the following security restrictions:
 
 1. Check service status:
 ```bash
-sudo systemctl status rsyncthing-relaysrv
+sudo systemctl status syncthing-relaysrv
 ```
 
 2. View detailed logs:
 ```bash
-sudo journalctl -u rsyncthing-relaysrv -n 100 --no-pager
+sudo journalctl -u syncthing-relaysrv -n 100 --no-pager
 ```
 
 ### Port Already in Use

@@ -116,7 +116,7 @@ install_dependencies() {
 # 下载并安装 relaysrv
 download_and_install() {
     local arch=$(detect_arch)
-    local download_url="https://github.com/syncthing/relaysrv/releases/download/${VERSION}/relaysrv-linux-${arch}-${VERSION}.tar.gz"
+    local download_url="https://github.com/syncthing/relaysrv/releases/download/${VERSION}/strelaysrv-linux-${arch}-${VERSION}.tar.gz"
     local tmp_dir=$(mktemp -d)
     
     print_info "检测到系统架构: $arch"
@@ -147,17 +147,19 @@ download_and_install() {
     print_info "解压文件..."
     tar -xzf relaysrv.tar.gz
     
-    # 查找 relaysrv 二进制文件
-    local binary=$(find . -name "relaysrv" -type f)
+    # 查找 strelaysrv 二进制文件（可能在子目录中）
+    local binary=$(find . -name "strelaysrv" -type f | head -n 1)
     if [ -z "$binary" ]; then
-        print_error "未找到 relaysrv 二进制文件"
+        print_error "未找到 strelaysrv 二进制文件"
         rm -rf "$tmp_dir"
         exit 1
     fi
     
     print_info "安装到 ${INSTALL_DIR}..."
     chmod +x "$binary"
-    mv "$binary" "${INSTALL_DIR}/relaysrv"
+    cp "$binary" "${INSTALL_DIR}/strelaysrv"
+    # 创建符号链接以便使用 relaysrv 命令
+    ln -sf "${INSTALL_DIR}/strelaysrv" "${INSTALL_DIR}/relaysrv"
     
     cd - > /dev/null
     rm -rf "$tmp_dir"
@@ -196,7 +198,7 @@ After=network.target
 Type=simple
 User=root
 EnvironmentFile=$CONFIG_FILE
-ExecStart=${INSTALL_DIR}/relaysrv -pools="" -provided-by="rsyncthing-relaysrv" \${TOKEN:+-token=\$TOKEN}
+ExecStart=${INSTALL_DIR}/strelaysrv -pools="" -provided-by="rsyncthing-relaysrv" \${TOKEN:+-token=\$TOKEN}
 Restart=always
 RestartSec=10
 StandardOutput=append:${LOG_DIR}/relaysrv.log
@@ -226,7 +228,7 @@ create_openrc_service() {
 
 name="Syncthing Relay Server"
 description="Syncthing Relay Server"
-command="${INSTALL_DIR}/relaysrv"
+command="${INSTALL_DIR}/strelaysrv"
 command_args="-pools=\"\" -provided-by=\"rsyncthing-relaysrv\""
 command_background=true
 pidfile="/run/${SERVICE_NAME}.pid"
@@ -334,7 +336,7 @@ install() {
     print_info "安装完成！"
     print_info "=========================================="
     print_info "服务名称: $SERVICE_NAME"
-    print_info "二进制文件: ${INSTALL_DIR}/relaysrv"
+    print_info "二进制文件: ${INSTALL_DIR}/strelaysrv"
     print_info "配置目录: $CONFIG_DIR"
     print_info "日志目录: $LOG_DIR"
     print_info ""
@@ -389,9 +391,10 @@ uninstall() {
     fi
     
     # 删除二进制文件
-    if [ -f "${INSTALL_DIR}/relaysrv" ]; then
+    if [ -f "${INSTALL_DIR}/strelaysrv" ]; then
         print_info "删除二进制文件..."
-        rm -f "${INSTALL_DIR}/relaysrv"
+        rm -f "${INSTALL_DIR}/strelaysrv"
+        rm -f "${INSTALL_DIR}/relaysrv"  # 删除符号链接
     fi
     
     # 删除配置文件和日志

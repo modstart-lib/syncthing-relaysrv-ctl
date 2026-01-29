@@ -7,7 +7,7 @@ set -e
 
 VERSION="v2.0.13"
 INSTALL_DIR="/usr/local/bin"
-SERVICE_NAME="rsyncthing-relaysrv"
+SERVICE_NAME="syncthing-relaysrv"
 SERVICE_FILE="/etc/systemd/system/${SERVICE_NAME}.service"
 CONFIG_DIR="/etc/${SERVICE_NAME}"
 CONFIG_FILE="${CONFIG_DIR}/config"
@@ -210,19 +210,20 @@ After=network.target
 [Service]
 Type=simple
 User=root
+WorkingDirectory=${CONFIG_DIR}
 EnvironmentFile=$CONFIG_FILE
-ExecStart=${INSTALL_DIR}/strelaysrv -pools="" -provided-by="rsyncthing-relaysrv" \${TOKEN:+-token=\$TOKEN}
+ExecStart=${INSTALL_DIR}/strelaysrv -pools="" -provided-by="syncthing-relaysrv" \${TOKEN:+-token=\$TOKEN}
 Restart=always
 RestartSec=10
-StandardOutput=append:${LOG_DIR}/relaysrv.log
-StandardError=append:${LOG_DIR}/relaysrv-error.log
+StandardOutput=journal
+StandardError=journal
 
 # 安全设置
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=${LOG_DIR}
+ReadWritePaths=${CONFIG_DIR}
 
 [Install]
 WantedBy=multi-user.target
@@ -242,7 +243,7 @@ create_openrc_service() {
 name="Syncthing Relay Server"
 description="Syncthing Relay Server"
 command="${INSTALL_DIR}/strelaysrv"
-command_args="-pools=\"\" -provided-by=\"rsyncthing-relaysrv\""
+command_args="-pools=\"\" -provided-by=\"syncthing-relaysrv\""
 command_background=true
 pidfile="/run/${SERVICE_NAME}.pid"
 

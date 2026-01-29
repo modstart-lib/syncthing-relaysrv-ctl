@@ -116,24 +116,36 @@ install_dependencies() {
 # 下载并安装 relaysrv
 download_and_install() {
     local arch=$(detect_arch)
-    local download_url="https://github.com/syncthing/relaysrv/releases/download/${VERSION}/strelaysrv-linux-${arch}-${VERSION}.tar.gz"
+    local base_url="https://github.com/syncthing/relaysrv/releases/download/${VERSION}/strelaysrv-linux-${arch}-${VERSION}.tar.gz"
+    local download_url="$base_url"
     local tmp_dir=$(mktemp -d)
     
     print_info "Detected system architecture: $arch"
+    
+    # 询问是否使用中国大陆加速
+    echo ""
+    read -p "Use China mainland acceleration mirror? (y/N): " -n 1 -r
+    echo ""
+    if [[ $REPLY =~ ^[Yy]$ ]]; then
+        download_url="https://gh-proxy.org/${base_url}"
+        print_info "Using China mainland acceleration: gh-proxy.org"
+    fi
+    
     print_info "Downloading relaysrv ${VERSION}..."
     print_info "Download URL: $download_url"
+    echo ""
     
     cd "$tmp_dir"
     
     # 优先使用 wget，如果失败则尝试 curl
     if command -v wget &> /dev/null; then
-        if ! wget -q --show-progress "$download_url" -O relaysrv.tar.gz; then
+        if ! wget --progress=bar:force "$download_url" -O relaysrv.tar.gz 2>&1; then
             print_error "Download failed, please check network connection or version number"
             rm -rf "$tmp_dir"
             exit 1
         fi
     elif command -v curl &> /dev/null; then
-        if ! curl -L -o relaysrv.tar.gz "$download_url"; then
+        if ! curl -L --progress-bar -o relaysrv.tar.gz "$download_url"; then
             print_error "Download failed, please check network connection or version number"
             rm -rf "$tmp_dir"
             exit 1
@@ -143,6 +155,7 @@ download_and_install() {
         rm -rf "$tmp_dir"
         exit 1
     fi
+    echo ""
     
     print_info "Extracting files..."
     tar -xzf relaysrv.tar.gz

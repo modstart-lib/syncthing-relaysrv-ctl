@@ -1,142 +1,145 @@
-# Syncthing Relay Server 自动部署脚本
+# Syncthing Relay Server Deployment Script
 
-自动部署 [Syncthing Relay Server v2.0.13](https://github.com/syncthing/relaysrv/releases/tag/v2.0.13) 的 Bash 脚本，支持多种 Linux 发行版。
+English | [简体中文](README_zh.md)
 
-## 功能特性
+Bash script for automated deployment of [Syncthing Relay Server v2.0.13](https://github.com/syncthing/relaysrv/releases/tag/v2.0.13), supporting multiple Linux distributions.
 
-- ✅ 自动检测系统架构（amd64, arm64, arm, 386）
-- ✅ 支持多种 Linux 发行版（Ubuntu, Debian, CentOS, Fedora, Rocky Linux, AlmaLinux, Arch, Manjaro, openSUSE, Alpine）
-- ✅ 支持 systemd 和 OpenRC 服务管理
-- ✅ 一键安装和卸载
-- ✅ 可选的 relay token 配置
-- ✅ 自动创建 systemd/OpenRC 服务
-- ✅ 开机自启动
-- ✅ 日志管理
+## Features
 
-## 系统要求
+- ✅ Auto-detect system architecture (amd64, arm64, arm, 386)
+- ✅ Support multiple Linux distributions (Ubuntu, Debian, CentOS, Fedora, Rocky Linux, AlmaLinux, Arch, Manjaro, openSUSE, Alpine)
+- ✅ Support systemd and OpenRC service management
+- ✅ One-click install and uninstall
+- ✅ Optional relay token configuration (auto-generate 32-char token if empty)
+- ✅ Auto-create systemd/OpenRC service
+- ✅ Auto-start on boot
+- ✅ Log management
 
-- Linux 操作系统
-- root 权限（使用 sudo）
-- systemd 或 OpenRC 服务管理器
-- 网络连接（用于下载文件）
+## Requirements
 
-## 使用方法
+- Linux operating system
+- Root privileges (use sudo)
+- systemd or OpenRC service manager
+- Network connection (for downloading files)
 
-### 安装
+## Usage
 
-1. 下载脚本：
+### Installation
+
+1. Download the script:
 ```bash
 wget https://raw.githubusercontent.com/your-repo/rsyncthing-relaysrv-ctl/main/relaysrv-ctl.sh
 chmod +x relaysrv-ctl.sh
 ```
 
-2. 运行安装命令：
+2. Run the install command:
 ```bash
 sudo ./relaysrv-ctl.sh install
 ```
 
-3. 按提示输入 relay token（可选，直接回车跳过）
+3. Enter relay token when prompted (optional, leave empty to auto-generate a 32-char random token)
 
-### 卸载
+### Uninstallation
 
 ```bash
 sudo ./relaysrv-ctl.sh uninstall
 ```
 
-卸载时会询问是否删除配置文件和日志，脚本本身不会被删除。
+During uninstallation, you'll be asked whether to delete configuration files and logs. The script itself will not be deleted.
 
-### 查看帮助
+### Help
 
 ```bash
 ./relaysrv-ctl.sh help
 ```
 
-## 安装后的文件位置
+## Installed File Locations
 
-| 文件/目录        | 路径                                              |
-| ---------------- | ------------------------------------------------- |
-| 二进制文件       | `/usr/local/bin/relaysrv`                         |
-| systemd 服务文件 | `/etc/systemd/system/rsyncthing-relaysrv.service` |
-| 配置目录         | `/etc/rsyncthing-relaysrv/`                       |
-| 配置文件         | `/etc/rsyncthing-relaysrv/config`                 |
-| 日志目录         | `/var/log/rsyncthing-relaysrv/`                   |
+| File/Directory  | Path                                              |
+| --------------- | ------------------------------------------------- |
+| Binary file     | `/usr/local/bin/strelaysrv`                       |
+| Symlink         | `/usr/local/bin/relaysrv`                         |
+| systemd service | `/etc/systemd/system/rsyncthing-relaysrv.service` |
+| Config dir      | `/etc/rsyncthing-relaysrv/`                       |
+| Config file     | `/etc/rsyncthing-relaysrv/config`                 |
+| Log dir         | `/var/log/rsyncthing-relaysrv/`                   |
 
-## 常用命令
+## Common Commands
 
-### systemd 系统（大多数现代 Linux 发行版）
+### systemd Systems (Most modern Linux distributions)
 
 ```bash
-# 查看服务状态
+# Check service status
 sudo systemctl status rsyncthing-relaysrv
 
-# 查看实时日志
+# View real-time logs
 sudo journalctl -u rsyncthing-relaysrv -f
 
-# 重启服务
+# Restart service
 sudo systemctl restart rsyncthing-relaysrv
 
-# 停止服务
+# Stop service
 sudo systemctl stop rsyncthing-relaysrv
 
-# 启动服务
+# Start service
 sudo systemctl start rsyncthing-relaysrv
 
-# 禁用开机自启
+# Disable auto-start on boot
 sudo systemctl disable rsyncthing-relaysrv
 
-# 启用开机自启
+# Enable auto-start on boot
 sudo systemctl enable rsyncthing-relaysrv
 ```
 
-### OpenRC 系统（Alpine Linux）
+### OpenRC Systems (Alpine Linux)
 
 ```bash
-# 查看服务状态
+# Check service status
 sudo rc-service rsyncthing-relaysrv status
 
-# 重启服务
+# Restart service
 sudo rc-service rsyncthing-relaysrv restart
 
-# 停止服务
+# Stop service
 sudo rc-service rsyncthing-relaysrv stop
 
-# 启动服务
+# Start service
 sudo rc-service rsyncthing-relaysrv start
 ```
 
-## 修改配置
+## Configuration
 
-### 修改 token
+### Modify Token
 
-编辑配置文件：
+Edit the configuration file:
 ```bash
 sudo nano /etc/rsyncthing-relaysrv/config
 ```
 
-修改 TOKEN 值，然后重启服务：
+Modify the TOKEN value, then restart the service:
 ```bash
 sudo systemctl restart rsyncthing-relaysrv
 ```
 
-### 查看日志
+### View Logs
 
 ```bash
-# 实时查看日志（systemd）
+# View real-time logs (systemd)
 sudo journalctl -u rsyncthing-relaysrv -f
 
-# 查看日志文件
+# View log files
 sudo tail -f /var/log/rsyncthing-relaysrv/relaysrv.log
 sudo tail -f /var/log/rsyncthing-relaysrv/relaysrv-error.log
 ```
 
-## 支持的架构
+## Supported Architectures
 
 - x86_64 (amd64)
 - aarch64/arm64
 - armv7l (arm)
 - i386/i686 (386)
 
-## 支持的 Linux 发行版
+## Supported Linux Distributions
 
 - Ubuntu / Debian
 - CentOS / RHEL / Rocky Linux / AlmaLinux
@@ -145,49 +148,49 @@ sudo tail -f /var/log/rsyncthing-relaysrv/relaysrv-error.log
 - openSUSE
 - Alpine Linux
 
-## 安全特性
+## Security Features
 
-服务配置了以下安全限制：
-- `NoNewPrivileges=true` - 禁止提升权限
-- `PrivateTmp=true` - 私有临时目录
-- `ProtectSystem=strict` - 只读系统目录
-- `ProtectHome=true` - 保护用户主目录
-- 配置文件权限设置为 600
+The service is configured with the following security restrictions:
+- `NoNewPrivileges=true` - Prevent privilege escalation
+- `PrivateTmp=true` - Private temporary directory
+- `ProtectSystem=strict` - Read-only system directories
+- `ProtectHome=true` - Protect home directories
+- Configuration file permissions set to 600
 
-## 故障排除
+## Troubleshooting
 
-### 服务启动失败
+### Service Fails to Start
 
-1. 查看服务状态：
+1. Check service status:
 ```bash
 sudo systemctl status rsyncthing-relaysrv
 ```
 
-2. 查看详细日志：
+2. View detailed logs:
 ```bash
 sudo journalctl -u rsyncthing-relaysrv -n 100 --no-pager
 ```
 
-### 端口被占用
+### Port Already in Use
 
-默认情况下，relay server 使用 22067 端口。如果端口被占用：
+By default, the relay server uses port 22067. If the port is already in use:
 ```bash
 sudo lsof -i :22067
 ```
 
-### 下载失败
+### Download Failed
 
-如果下载失败，可能是网络问题或 GitHub releases 访问受限。可以尝试：
-1. 检查网络连接
-2. 使用代理
-3. 手动下载文件后放置到 `/usr/local/bin/relaysrv`
+If the download fails, it may be due to network issues or restricted GitHub releases access. You can try:
+1. Check network connection
+2. Use a proxy
+3. Manually download the file and place it in `/usr/local/bin/strelaysrv`
 
-## 许可证
+## License
 
 MIT License
 
-## 相关链接
+## Related Links
 
 - [Syncthing Relay Server](https://github.com/syncthing/relaysrv)
-- [Syncthing 官网](https://syncthing.net/)
+- [Syncthing Official Website](https://syncthing.net/)
 - [Release v2.0.13](https://github.com/syncthing/relaysrv/releases/tag/v2.0.13)

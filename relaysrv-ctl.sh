@@ -35,7 +35,7 @@ print_warning() {
 # 检查是否为 root 用户
 check_root() {
     if [ "$EUID" -ne 0 ]; then
-        print_error "请使用 root 权限运行此脚本（使用 sudo）"
+        print_error "Please run this script with root privileges (use sudo)"
         exit 1
     fi
 }
@@ -57,7 +57,7 @@ detect_arch() {
             echo "386"
             ;;
         *)
-            print_error "不支持的架构: $arch"
+            print_error "Unsupported architecture: $arch"
             exit 1
             ;;
     esac
@@ -69,7 +69,7 @@ detect_os() {
         . /etc/os-release
         echo $ID
     else
-        print_error "无法检测操作系统"
+        print_error "Unable to detect operating system"
         exit 1
     fi
 }
@@ -77,38 +77,38 @@ detect_os() {
 # 安装依赖
 install_dependencies() {
     local os=$(detect_os)
-    print_info "检测到操作系统: $os"
+    print_info "Detected operating system: $os"
     
     case $os in
         ubuntu|debian)
-            print_info "更新软件包列表..."
-            apt-get update -qq || print_warning "apt-get update 失败，将尝试继续安装..."
-            apt-get install -y wget curl tar systemd || print_error "依赖安装失败"
+            print_info "Updating package list..."
+            apt-get update -qq || print_warning "apt-get update failed, will try to continue installation..."
+            apt-get install -y wget curl tar systemd || print_error "Failed to install dependencies"
             ;;
         centos|rhel|fedora|rocky|almalinux)
             if command -v dnf &> /dev/null; then
-                dnf install -y wget curl tar systemd || print_error "依赖安装失败"
+                dnf install -y wget curl tar systemd || print_error "Failed to install dependencies"
             else
-                yum install -y wget curl tar systemd || print_error "依赖安装失败"
+                yum install -y wget curl tar systemd || print_error "Failed to install dependencies"
             fi
             ;;
         arch|manjaro)
-            pacman -Sy --noconfirm wget curl tar systemd || print_error "依赖安装失败"
+            pacman -Sy --noconfirm wget curl tar systemd || print_error "Failed to install dependencies"
             ;;
         opensuse*)
-            zypper install -y wget curl tar systemd || print_error "依赖安装失败"
+            zypper install -y wget curl tar systemd || print_error "Failed to install dependencies"
             ;;
         alpine)
-            apk add --no-cache wget curl tar openrc || print_error "依赖安装失败"
+            apk add --no-cache wget curl tar openrc || print_error "Failed to install dependencies"
             ;;
         *)
-            print_warning "未识别的系统: $os，尝试继续..."
+            print_warning "Unrecognized system: $os, trying to continue..."
             ;;
     esac
     
     # 验证关键工具是否可用
     if ! command -v wget &> /dev/null && ! command -v curl &> /dev/null; then
-        print_error "wget 和 curl 都不可用，无法下载文件"
+        print_error "Neither wget nor curl is available, cannot download files"
         exit 1
     fi
 }
@@ -119,43 +119,43 @@ download_and_install() {
     local download_url="https://github.com/syncthing/relaysrv/releases/download/${VERSION}/strelaysrv-linux-${arch}-${VERSION}.tar.gz"
     local tmp_dir=$(mktemp -d)
     
-    print_info "检测到系统架构: $arch"
-    print_info "开始下载 relaysrv ${VERSION}..."
-    print_info "下载地址: $download_url"
+    print_info "Detected system architecture: $arch"
+    print_info "Downloading relaysrv ${VERSION}..."
+    print_info "Download URL: $download_url"
     
     cd "$tmp_dir"
     
     # 优先使用 wget，如果失败则尝试 curl
     if command -v wget &> /dev/null; then
         if ! wget -q --show-progress "$download_url" -O relaysrv.tar.gz; then
-            print_error "下载失败，请检查网络连接或版本号"
+            print_error "Download failed, please check network connection or version number"
             rm -rf "$tmp_dir"
             exit 1
         fi
     elif command -v curl &> /dev/null; then
         if ! curl -L -o relaysrv.tar.gz "$download_url"; then
-            print_error "下载失败，请检查网络连接或版本号"
+            print_error "Download failed, please check network connection or version number"
             rm -rf "$tmp_dir"
             exit 1
         fi
     else
-        print_error "wget 和 curl 都不可用，无法下载文件"
+        print_error "Neither wget nor curl is available, cannot download files"
         rm -rf "$tmp_dir"
         exit 1
     fi
     
-    print_info "解压文件..."
+    print_info "Extracting files..."
     tar -xzf relaysrv.tar.gz
     
     # 查找 strelaysrv 二进制文件（可能在子目录中）
     local binary=$(find . -name "strelaysrv" -type f | head -n 1)
     if [ -z "$binary" ]; then
-        print_error "未找到 strelaysrv 二进制文件"
+        print_error "strelaysrv binary file not found"
         rm -rf "$tmp_dir"
         exit 1
     fi
     
-    print_info "安装到 ${INSTALL_DIR}..."
+    print_info "Installing to ${INSTALL_DIR}..."
     chmod +x "$binary"
     cp "$binary" "${INSTALL_DIR}/strelaysrv"
     # 创建符号链接以便使用 relaysrv 命令
@@ -164,7 +164,7 @@ download_and_install() {
     cd - > /dev/null
     rm -rf "$tmp_dir"
     
-    print_info "relaysrv 安装完成"
+    print_info "relaysrv installation completed"
 }
 
 # 创建配置文件
@@ -181,12 +181,12 @@ TOKEN="$token"
 EOF
     
     chmod 600 "$CONFIG_FILE"
-    print_info "配置文件已创建: $CONFIG_FILE"
+    print_info "Configuration file created: $CONFIG_FILE"
 }
 
 # 创建 systemd 服务
 create_systemd_service() {
-    print_info "创建 systemd 服务..."
+    print_info "Creating systemd service..."
     
     cat > "$SERVICE_FILE" <<EOF
 [Unit]
@@ -216,12 +216,12 @@ WantedBy=multi-user.target
 EOF
     
     chmod 644 "$SERVICE_FILE"
-    print_info "systemd 服务文件已创建: $SERVICE_FILE"
+    print_info "systemd service file created: $SERVICE_FILE"
 }
 
 # 创建 OpenRC 服务（Alpine Linux）
 create_openrc_service() {
-    print_info "创建 OpenRC 服务..."
+    print_info "Creating OpenRC service..."
     
     cat > "/etc/init.d/${SERVICE_NAME}" <<EOF
 #!/sbin/openrc-run
@@ -250,65 +250,71 @@ start_pre() {
 EOF
     
     chmod +x "/etc/init.d/${SERVICE_NAME}"
-    print_info "OpenRC 服务文件已创建"
+    print_info "OpenRC service file created"
 }
 
 # 启动服务
 start_service() {
     if command -v systemctl &> /dev/null; then
-        print_info "重载 systemd 配置..."
+        print_info "Reloading systemd configuration..."
         systemctl daemon-reload
         
-        print_info "启用服务开机自启..."
+        print_info "Enabling service auto-start..."
         systemctl enable "$SERVICE_NAME"
         
-        print_info "启动服务..."
+        print_info "Starting service..."
         systemctl start "$SERVICE_NAME"
         
         sleep 2
         
         if systemctl is-active --quiet "$SERVICE_NAME"; then
-            print_info "服务启动成功！"
+            print_info "Service started successfully!"
             systemctl status "$SERVICE_NAME" --no-pager
         else
-            print_error "服务启动失败，请查看日志: journalctl -u $SERVICE_NAME -n 50"
+            print_error "Service failed to start, check logs: journalctl -u $SERVICE_NAME -n 50"
             exit 1
         fi
     elif command -v rc-service &> /dev/null; then
-        print_info "启用服务开机自启..."
+        print_info "Enabling service auto-start..."
         rc-update add "$SERVICE_NAME" default
         
-        print_info "启动服务..."
+        print_info "Starting service..."
         rc-service "$SERVICE_NAME" start
         
-        print_info "服务启动成功！"
+        print_info "Service started successfully!"
     else
-        print_error "未找到支持的服务管理器（systemd 或 OpenRC）"
+        print_error "No supported service manager found (systemd or OpenRC)"
         exit 1
     fi
 }
 
 # 安装函数
 install() {
-    print_info "开始安装 Syncthing Relay Server ${VERSION}..."
+    print_info "Starting installation of Syncthing Relay Server ${VERSION}..."
     
     check_root
     
     # 检查是否已安装
     if systemctl is-active --quiet "$SERVICE_NAME" 2>/dev/null; then
-        print_warning "服务已在运行中"
-        read -p "是否要重新安装？(y/N): " -n 1 -r
+        print_warning "Service is already running"
+        read -p "Do you want to reinstall? (y/N): " -n 1 -r
         echo
         if [[ ! $REPLY =~ ^[Yy]$ ]]; then
-            print_info "取消安装"
+            print_info "Installation cancelled"
             exit 0
         fi
-        print_info "停止现有服务..."
+        print_info "Stopping existing service..."
         systemctl stop "$SERVICE_NAME" || true
     fi
     
     # 获取 token
-    read -p "请输入 relay token (留空则不使用 token): " token
+    read -p "Enter relay token (leave empty to auto-generate): " token
+    
+    # 如果 token 为空，生成随机 token
+    if [ -z "$token" ]; then
+        token=$(openssl rand -hex 16 2>/dev/null || cat /dev/urandom | tr -dc 'a-zA-Z0-9' | fold -w 32 | head -n 1)
+        print_info "Auto-generated token: $token"
+    fi
     
     # 安装依赖
     install_dependencies
@@ -325,7 +331,7 @@ install() {
     elif command -v rc-service &> /dev/null; then
         create_openrc_service
     else
-        print_error "未找到支持的服务管理器（systemd 或 OpenRC）"
+        print_error "No supported service manager found (systemd or OpenRC)"
         exit 1
     fi
     
@@ -333,92 +339,93 @@ install() {
     start_service
     
     print_info "=========================================="
-    print_info "安装完成！"
+    print_info "Installation completed!"
     print_info "=========================================="
-    print_info "服务名称: $SERVICE_NAME"
-    print_info "二进制文件: ${INSTALL_DIR}/strelaysrv"
-    print_info "配置目录: $CONFIG_DIR"
-    print_info "日志目录: $LOG_DIR"
+    print_info "Service name: $SERVICE_NAME"
+    print_info "Binary file: ${INSTALL_DIR}/strelaysrv"
+    print_info "Config directory: $CONFIG_DIR"
+    print_info "Log directory: $LOG_DIR"
+    print_info "Token: $token"
     print_info ""
-    print_info "常用命令:"
+    print_info "Common commands:"
     if command -v systemctl &> /dev/null; then
-        print_info "  查看状态: systemctl status $SERVICE_NAME"
-        print_info "  查看日志: journalctl -u $SERVICE_NAME -f"
-        print_info "  重启服务: systemctl restart $SERVICE_NAME"
-        print_info "  停止服务: systemctl stop $SERVICE_NAME"
+        print_info "  Check status: systemctl status $SERVICE_NAME"
+        print_info "  View logs: journalctl -u $SERVICE_NAME -f"
+        print_info "  Restart service: systemctl restart $SERVICE_NAME"
+        print_info "  Stop service: systemctl stop $SERVICE_NAME"
     else
-        print_info "  查看状态: rc-service $SERVICE_NAME status"
-        print_info "  重启服务: rc-service $SERVICE_NAME restart"
-        print_info "  停止服务: rc-service $SERVICE_NAME stop"
+        print_info "  Check status: rc-service $SERVICE_NAME status"
+        print_info "  Restart service: rc-service $SERVICE_NAME restart"
+        print_info "  Stop service: rc-service $SERVICE_NAME stop"
     fi
     print_info "=========================================="
 }
 
 # 卸载函数
 uninstall() {
-    print_info "开始卸载 Syncthing Relay Server..."
+    print_info "Starting uninstallation of Syncthing Relay Server..."
     
     check_root
     
     # 停止服务
     if command -v systemctl &> /dev/null; then
         if systemctl is-active --quiet "$SERVICE_NAME" 2>/dev/null; then
-            print_info "停止服务..."
+            print_info "Stopping service..."
             systemctl stop "$SERVICE_NAME"
         fi
         
         if systemctl is-enabled --quiet "$SERVICE_NAME" 2>/dev/null; then
-            print_info "禁用服务..."
+            print_info "Disabling service..."
             systemctl disable "$SERVICE_NAME"
         fi
         
         if [ -f "$SERVICE_FILE" ]; then
-            print_info "删除 systemd 服务文件..."
+            print_info "Removing systemd service file..."
             rm -f "$SERVICE_FILE"
             systemctl daemon-reload
         fi
     elif command -v rc-service &> /dev/null; then
-        print_info "停止服务..."
+        print_info "Stopping service..."
         rc-service "$SERVICE_NAME" stop 2>/dev/null || true
         
-        print_info "禁用服务..."
+        print_info "Disabling service..."
         rc-update del "$SERVICE_NAME" default 2>/dev/null || true
         
         if [ -f "/etc/init.d/${SERVICE_NAME}" ]; then
-            print_info "删除 OpenRC 服务文件..."
+            print_info "Removing OpenRC service file..."
             rm -f "/etc/init.d/${SERVICE_NAME}"
         fi
     fi
     
     # 删除二进制文件
     if [ -f "${INSTALL_DIR}/strelaysrv" ]; then
-        print_info "删除二进制文件..."
+        print_info "Removing binary files..."
         rm -f "${INSTALL_DIR}/strelaysrv"
         rm -f "${INSTALL_DIR}/relaysrv"  # 删除符号链接
     fi
     
     # 删除配置文件和日志
-    read -p "是否删除配置文件和日志？(y/N): " -n 1 -r
+    read -p "Delete configuration files and logs? (y/N): " -n 1 -r
     echo
     if [[ $REPLY =~ ^[Yy]$ ]]; then
         if [ -d "$CONFIG_DIR" ]; then
-            print_info "删除配置目录..."
+            print_info "Removing configuration directory..."
             rm -rf "$CONFIG_DIR"
         fi
         
         if [ -d "$LOG_DIR" ]; then
-            print_info "删除日志目录..."
+            print_info "Removing log directory..."
             rm -rf "$LOG_DIR"
         fi
     else
-        print_info "保留配置文件和日志"
+        print_info "Keeping configuration files and logs"
     fi
     
     print_info "=========================================="
-    print_info "卸载完成！"
+    print_info "Uninstallation completed!"
     print_info "=========================================="
-    print_info "脚本本身未删除: $0"
-    print_info "如需删除脚本，请手动执行: rm $0"
+    print_info "Script itself not deleted: $0"
+    print_info "To delete the script, run manually: rm $0"
     print_info "=========================================="
 }
 

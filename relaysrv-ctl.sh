@@ -81,29 +81,36 @@ install_dependencies() {
     
     case $os in
         ubuntu|debian)
-            apt-get update -qq
-            apt-get install -y wget curl tar systemd
+            print_info "更新软件包列表..."
+            apt-get update -qq || print_warning "apt-get update 失败，将尝试继续安装..."
+            apt-get install -y wget curl tar systemd || print_error "依赖安装失败"
             ;;
         centos|rhel|fedora|rocky|almalinux)
             if command -v dnf &> /dev/null; then
-                dnf install -y wget curl tar systemd
+                dnf install -y wget curl tar systemd || print_error "依赖安装失败"
             else
-                yum install -y wget curl tar systemd
+                yum install -y wget curl tar systemd || print_error "依赖安装失败"
             fi
             ;;
         arch|manjaro)
-            pacman -Sy --noconfirm wget curl tar systemd
+            pacman -Sy --noconfirm wget curl tar systemd || print_error "依赖安装失败"
             ;;
         opensuse*)
-            zypper install -y wget curl tar systemd
+            zypper install -y wget curl tar systemd || print_error "依赖安装失败"
             ;;
         alpine)
-            apk add --no-cache wget curl tar openrc
+            apk add --no-cache wget curl tar openrc || print_error "依赖安装失败"
             ;;
         *)
             print_warning "未识别的系统: $os，尝试继续..."
             ;;
     esac
+    
+    # 验证关键工具是否可用
+    if ! command -v wget &> /dev/null && ! command -v curl &> /dev/null; then
+        print_error "wget 和 curl 都不可用，无法下载文件"
+        exit 1
+    fi
 }
 
 # 下载并安装 relaysrv
@@ -118,8 +125,21 @@ download_and_install() {
     
     cd "$tmp_dir"
     
-    if ! wget -q --show-progress "$download_url" -O relaysrv.tar.gz; then
-        print_error "下载失败，请检查网络连接或版本号"
+    # 优先使用 wget，如果失败则尝试 curl
+    if command -v wget &> /dev/null; then
+        if ! wget -q --show-progress "$download_url" -O relaysrv.tar.gz; then
+            print_error "下载失败，请检查网络连接或版本号"
+            rm -rf "$tmp_dir"
+            exit 1
+        fi
+    elif command -v curl &> /dev/null; then
+        if ! curl -L -o relaysrv.tar.gz "$download_url"; then
+            print_error "下载失败，请检查网络连接或版本号"
+            rm -rf "$tmp_dir"
+            exit 1
+        fi
+    else
+        print_error "wget 和 curl 都不可用，无法下载文件"
         rm -rf "$tmp_dir"
         exit 1
     fi

@@ -183,6 +183,7 @@ download_and_install() {
 # 创建配置文件
 create_config() {
     local token=$1
+    local port=$2
     
     mkdir -p "$CONFIG_DIR"
     mkdir -p "$LOG_DIR"
@@ -190,7 +191,9 @@ create_config() {
     cat > "$CONFIG_FILE" <<EOF
 # Syncthing Relay Server Configuration
 # Token: $token
+# Listen Port: $port
 TOKEN="$token"
+PORT="$port"
 EOF
     
     chmod 600 "$CONFIG_FILE"
@@ -212,7 +215,7 @@ Type=simple
 User=root
 WorkingDirectory=${CONFIG_DIR}
 EnvironmentFile=$CONFIG_FILE
-ExecStart=${INSTALL_DIR}/strelaysrv -pools="" -provided-by="syncthing-relaysrv" \${TOKEN:+-token=\$TOKEN}
+ExecStart=${INSTALL_DIR}/strelaysrv -pools="" -provided-by="syncthing-relaysrv" -listen=:\${PORT} \${TOKEN:+-token=\$TOKEN}
 Restart=always
 RestartSec=10
 StandardOutput=journal
@@ -255,6 +258,9 @@ depend() {
 start_pre() {
     if [ -f "$CONFIG_FILE" ]; then
         . "$CONFIG_FILE"
+        if [ -n "\$PORT" ]; then
+            command_args="\$command_args -listen=:\$PORT"
+        fi
         if [ -n "\$TOKEN" ]; then
             command_args="\$command_args -token=\$TOKEN"
         fi
@@ -330,6 +336,15 @@ install() {
         print_info "Auto-generated token: $token"
     fi
     
+    # 获取端口
+    read -p "Enter listen port (default: 22067): " port
+    
+    # 如果端口为空，使用默认值
+    if [ -z "$port" ]; then
+        port="22067"
+        print_info "Using default port: $port"
+    fi
+    
     # 安装依赖
     install_dependencies
     
@@ -337,7 +352,7 @@ install() {
     download_and_install
     
     # 创建配置
-    create_config "$token"
+    create_config "$token" "$port"
     
     # 创建服务
     if command -v systemctl &> /dev/null; then
@@ -359,6 +374,7 @@ install() {
     print_info "Binary file: ${INSTALL_DIR}/strelaysrv"
     print_info "Config directory: $CONFIG_DIR"
     print_info "Log directory: $LOG_DIR"
+    print_info "Listen port: $port"
     print_info "Token: $token"
     print_info ""
     print_info "Common commands:"
